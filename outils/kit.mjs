@@ -14,7 +14,7 @@ function garderCle(nom, valeur) { const t = readFileSync(CLES, 'utf8'), l = `${n
 const VIDE = { modes: { paniers: 'arret', bienvenue: 'arret', conversion: 'arret', achat: 'arret' }, debuts: {}, fenetre: 'arret', base: null, programme: null, tableau: null, webhook: null };
 const lireEtat = () => ({ ...structuredClone(VIDE), ...(existsSync(ETAT) ? JSON.parse(readFileSync(ETAT, 'utf8')) : {}) });
 const garderEtat = (e) => writeFileSync(ETAT, JSON.stringify(e, null, 2) + '\n');
-const { C } = await import('../emails/config.mjs');
+const { C } = await import('../emails/config.mjs'), { phrasePassages } = await import('./passages.mjs');
 const masquer = (t) => Object.values(lireCles()).filter((v) => v.length > 7).reduce((x, v) => x.replaceAll(v, '•••'), String(t ?? ''));
 function wrangler(a, { entree, muet = false, libre = false } = {}) {
   const bin = chemin('node_modules', 'wrangler', 'bin', 'wrangler.js'); if (!existsSync(bin)) finir('Dépendances absentes : lancer « npm install » dans le dossier du kit.');
@@ -54,7 +54,7 @@ const AIDE = `Kit emails Shopify
   flow <nom> <mode>             nom : paniers, bienvenue, conversion, achat · mode : arret, simulation, reel (avec --accord)
   fenetre <mode>                fenêtre d'inscription du site : arret, essai, active (avec --accord)
   essai <adresse> <flow> <n>    envoie un email de test, avec de vrais produits et un faux code
-  suivi                         dernier passage, envois par flow, erreurs (aucune adresse)
+  suivi                         dernier passage, passages coupés, envois par flow, erreurs (aucune adresse)
   tableau                       ouvre le tableau de bord, déjà connecté
   arreter                       arrête tous les flows et la fenêtre d'un coup
 
@@ -245,9 +245,9 @@ async function essai() {
 }
 function suivi() {
   const e = enLigne(), sql = (q) => json(wrangler(['d1', 'execute', e.base.nom, '--remote', '--json', '-c', join('programme', 'wrangler.gen.json'), '--command', q]).stdout)?.[0]?.results ?? [];
-  const p = sql('SELECT le, bilan FROM passages')[0], L = sql("SELECT mode, flow, etape, statut, COUNT(*) n FROM envois GROUP BY mode, flow, etape, statut ORDER BY mode, flow, etape"), X = sql("SELECT le, flow, etape, erreur FROM envois WHERE erreur IS NOT NULL ORDER BY le DESC LIMIT 5");
+  const p = sql('SELECT le, bilan FROM passages')[0], L = sql("SELECT mode, flow, etape, statut, COUNT(*) n FROM envois GROUP BY mode, flow, etape, statut ORDER BY mode, flow, etape"), X = sql("SELECT le, flow, etape, erreur FROM envois WHERE erreur IS NOT NULL ORDER BY le DESC LIMIT 5"), Q = sql("SELECT nom, jour, n FROM compteurs WHERE nom IN ('passage', 'repos')");
   if (!p) return dire('Aucun passage pour l’instant : le programme tourne toutes les 5 minutes.');
-  const b = JSON.parse(p.bilan), m = (o) => Object.entries(o?.motifs ?? {}).map(([k, n]) => `${k} (${n})`).join(', ') || 'rien'; dire(`Dernier passage : il y a ${Math.round((Date.now() - Date.parse(p.le)) / 6e4)} min`);
+  const b = JSON.parse(p.bilan), m = (o) => Object.entries(o?.motifs ?? {}).map(([k, n]) => `${k} (${n})`).join(', ') || 'rien'; dire(`Dernier passage : il y a ${Math.round((Date.now() - Date.parse(p.le)) / 6e4)} min`); dire(phrasePassages(Q));
   for (const [n, o] of [['Paiement abandonné', b], ['Bienvenue', b.bienvenue], ['Conversion', b.conversion], ['Après l’achat', b.achat]]) dire(`  ${n.padEnd(20)} ${o?.mode ?? 'arret'}${o?.erreur ? ` · ERREUR ${o.erreur}` : ''} · ${m(o)}`);
   if (L.length) dire('\nEmails enregistrés\n' + L.map((l) => `  ${l.mode} · ${{ checkout: 'paniers' }[l.flow] ?? l.flow} ${l.etape} · ${l.statut} : ${l.n}`).join('\n')); if (X.length) dire('\nDernières erreurs\n' + X.map((x) => `  ${x.le.slice(0, 16)} ${x.flow} ${x.etape} : ${x.erreur}`).join('\n'));
 }

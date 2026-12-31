@@ -1,33 +1,8 @@
 # Kit emails pour Shopify
 
-Les emails automatiques d'une boutique Shopify, sans abonnement à un outil d'emailing. Votre IA installe tout sur **vos** comptes, dessine les emails pour **votre** marque, et vous pose les questions une par une.
+Les emails automatiques de votre boutique Shopify, sans abonnement à un outil d'emailing. Votre IA installe tout sur **vos** comptes et dessine les emails pour **votre** marque.
 
-![Cinq des styles fournis avec le kit](docs/images/emails.png)
-
-## L'installer
-
-Il vous faut :
-
-- une boutique **Shopify au forfait Grow ou plus**, avec son propre nom de domaine. Shopify réserve à ces forfaits l'accès d'une application privée aux adresses des clients. Au forfait Basic, seules quelques boutiques anciennes l'ont gardé : [comment le vérifier](docs/cles.md) ;
-- une adresse email sur ce domaine, que vous lisez ;
-- un ordinateur, avec une IA qui peut y lancer des commandes (Claude Code, Codex, Cursor…). Une IA dans une simple page de discussion ne suffit pas.
-
-Donnez-lui ce message :
-
-> Installe-moi ce kit : https://github.com/Mindzup/kit-emails-shopify
-> Clone-le sur mon ordinateur (installe avec moi Git et Node s'ils manquent), lis AGENTS.md et guide-moi étape par étape. Je ne suis pas développeur.
-
-Elle vous demandera d'ouvrir ou de créer trois comptes (Shopify, Resend, Cloudflare) et de coller vos clés dans un fichier qui reste sur votre ordinateur. **Ne collez jamais une clé dans la conversation.**
-
-Le déroulé :
-
-1. **Vos comptes** : votre IA vous dit où cliquer, vous collez les clés.
-2. **Vos emails** : elle regarde votre boutique, vous conseille les séries à activer et vous propose plusieurs designs.
-3. **La mise en ligne**, sans aucun envoi, puis un essai dans votre boîte mail.
-4. **La simulation**, un jour ou deux : vous voyez qui aurait reçu quoi.
-5. **L'envoi réel**, une série à la fois, sur votre accord.
-
-Vous pouvez vous arrêter à tout moment. Pour reprendre, ouvrez votre IA **dans le dossier du kit** et demandez : « On en était où ? »
+![Le tableau de bord, avec des chiffres d'exemple](docs/images/tableau.png)
 
 ## Ce que vous obtenez
 
@@ -40,32 +15,48 @@ Vous pouvez vous arrêter à tout moment. Pour reprendre, ouvrez votre IA **dans
 | **Fenêtre d'inscription** | sur votre site, une réduction contre une adresse email |
 | **Tableau de bord** | chiffre d'affaires, commandes, paniers, chaque email envoyé, alertes en cas de panne |
 
-### Un design à vous
+**Un design à vous.** Votre IA regarde votre site, vous propose deux ou trois directions sur de vrais emails, et applique celle que vous choisissez aux 19 emails.
 
-Le kit ne donne pas la même mise en page à tout le monde. Votre IA regarde votre site, vous propose deux ou trois directions sur de vrais emails, et applique celle que vous choisissez aux 19 emails. Elle part de sept styles complets et d'un guide de design intégré, et un contrôle automatique vérifie la lisibilité et le rendu dans Gmail et Outlook.
+**Toujours à jour.** Les produits, les prix, les promotions et les avis sont relus dans votre boutique à chaque envoi. Les codes de réduction sont personnels et utilisables une fois.
 
-### Toujours à jour
+![La série Bienvenue dans le tableau de bord, avec des chiffres d'exemple](docs/images/flow.png)
 
-Les produits, les prix, les promotions et les avis sont relus dans votre boutique à chaque envoi. Les codes de réduction sont personnels, utilisables une fois, et créés dans Shopify.
+## L'installer
 
-![Le tableau de bord, avec des chiffres d'exemple](docs/images/tableau.png)
+Il vous faut :
+
+- une boutique **Shopify au forfait Grow ou plus**, avec son propre nom de domaine. Au forfait Basic, Shopify refuse le plus souvent l'accès aux adresses des clients : [comment le vérifier](docs/cles.md) ;
+- une adresse email sur ce domaine, que vous lisez ;
+- un ordinateur, avec une IA qui peut y lancer des commandes (Claude Code, Codex, Cursor…).
+
+Donnez-lui ce message :
+
+> Installe-moi ce kit : https://github.com/Mindzup/kit-emails-shopify
+> Clone-le sur mon ordinateur (installe avec moi Git et Node s'ils manquent), lis AGENTS.md et guide-moi étape par étape. Je ne suis pas développeur.
+
+Le déroulé :
+
+1. **Vos comptes** : Shopify, Resend et Cloudflare. Votre IA vous dit où cliquer.
+2. **Vos emails** : elle vous conseille les séries à activer et vous propose plusieurs designs.
+3. **La mise en ligne**, sans aucun envoi, puis un essai dans votre boîte mail.
+4. **La simulation**, un jour ou deux : vous voyez qui aurait reçu quoi.
+5. **L'envoi réel**, une série à la fois, sur votre accord. Une seule commande arrête tout.
+
+Vos clés se collent dans un fichier qui reste sur votre ordinateur, **jamais dans la conversation**. Pour reprendre plus tard, ouvrez votre IA dans le dossier du kit et demandez : « On en était où ? »
 
 ## Ce que ça coûte
 
-| Service | Gratuit jusqu'à | Ensuite |
+| Service | Gratuit | Payant |
 |---|---|---|
-| Resend (envoi) | 3 000 emails par mois, 100 par jour | offre payante, voir resend.com/pricing |
-| Cloudflare (programme et tableau) | l'installation et la simulation | 5 $ par mois, à prévoir pour l'envoi réel |
+| Resend (envoi) | jusqu'à 3 000 emails par mois, 100 par jour | au-delà, voir [resend.com/pricing](https://resend.com/pricing) |
+| Cloudflare (programme et tableau) | pour commencer, et peut-être pour toujours | 5 $ par mois, seulement si l'offre gratuite ne suffit pas |
 
-Votre IA calcule votre volume avant de commencer. Votre abonnement à l'IA et votre forfait Shopify ne sont pas compris.
+La simulation dit si l'offre gratuite de Cloudflare suffit, avant tout envoi réel. Votre abonnement à l'IA et votre forfait Shopify ne sont pas compris.
 
-## Rien ne part sans vous
+## Bon à savoir
 
-Tout démarre à l'arrêt, puis en simulation : vous voyez qui aurait reçu quoi, sans qu'aucun email ne parte. Chaque série passe en envoi réel seulement quand vous le dites, et une seule commande arrête tout.
-
-Le kit n'écrit qu'aux personnes qui ont accepté de recevoir vos emails, avec une exception que votre IA vous expliquera pour la série « Après l'achat » : voir [docs/regles.md](docs/regles.md).
-
-Les textes sont en français. Pour une autre langue, demandez à votre IA de traduire les fichiers du dossier `emails/`.
+- Le kit n'écrit qu'aux personnes qui ont accepté de recevoir vos emails, avec une exception pour la série « Après l'achat » : [les règles](docs/regles.md).
+- Les textes sont en français. Pour une autre langue, demandez à votre IA de traduire le dossier `emails/`.
 
 ## Documentation
 

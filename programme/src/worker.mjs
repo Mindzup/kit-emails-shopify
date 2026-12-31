@@ -215,7 +215,7 @@ export async function passage(env, maintenant = new Date()) {
   const bilan = { mode: env.MODE, paniers: 0, envois: 0, motifs: {}, bienvenue: { mode: env.MODE_BIENVENUE ?? 'arret', abonnes: 0, envois: 0, motifs: {} }, conversion: { mode: env.MODE_CONVERSION ?? 'arret', suivies: 0, envois: 0, motifs: {} }, achat: { mode: env.MODE_ACHAT ?? 'arret', commandes: 0, envois: 0, motifs: {} } };
   const B = env.BASE, iso = maintenant.toISOString(), noter = () => B.prepare('INSERT INTO passages (id, le, bilan) VALUES (1, ?, ?) ON CONFLICT (id) DO UPDATE SET le = excluded.le, bilan = excluded.bilan').bind(iso, JSON.stringify(bilan)).run();
   // Tout à l'arrêt : le passage est quand même noté, pour que le tableau distingue « arrêté exprès » de « en panne ».
-  if (!actif(env.MODE) && !actif(env.MODE_BIENVENUE) && !actif(env.MODE_CONVERSION) && !actif(env.MODE_ACHAT)) { await noter(); return bilan; }
+  if (!actif(env.MODE) && !actif(env.MODE_BIENVENUE) && !actif(env.MODE_CONVERSION) && !actif(env.MODE_ACHAT)) { await noter(); await compterPassage(B, 'repos', iso); return bilan; }
   const [liste, remises] = await Promise.all([paniers(env, new Date(maintenant - 10 * 864e5)), remisesAuto(env)]);
   // Plafond du jour : tous les flows le partagent.
   const commun = await socle(env, maintenant);
@@ -233,7 +233,13 @@ export async function passage(env, maintenant = new Date()) {
   await B.prepare('DELETE FROM envois WHERE le < ?').bind(new Date(maintenant - 400 * 864e5).toISOString()).run();
   await B.prepare('DELETE FROM limites WHERE jour < ?').bind(new Date(maintenant - 2 * 864e5).toISOString().slice(0, 10)).run();
   await B.prepare('DELETE FROM contenus WHERE envoi NOT IN (SELECT id FROM envois WHERE le >= ?)').bind(new Date(maintenant - GARDE * 864e5).toISOString()).run();
+  await compterPassage(B, 'passage', iso);   // en dernier : un passage coupé en route par Cloudflare n'est pas compté
   return bilan;
+}
+// Passages allés au bout, heure par heure, gardés 8 jours : « suivi » les compare aux 12 attendus par heure (outils/passages.mjs) et dit si l'offre gratuite de Cloudflare suffit. « repos » : tout était à l'arrêt.
+async function compterPassage(B, nom, iso) {
+  await compter(B, 'compteurs', nom, iso.slice(0, 13));
+  await B.prepare("DELETE FROM compteurs WHERE nom IN ('passage', 'repos') AND jour < ?").bind(new Date(Date.parse(iso) - 8 * 864e5).toISOString().slice(0, 13)).run();
 }
 
 const page = (corps, code = 200) => new Response(`<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${h(C.boutique.nom)}</title><style>body{margin:0;background:${T.fond};color:${T.encre};font:17px/1.6 ${T.polices.texte}}main{max-width:900px;margin:0 auto;padding:56px 22px}h1{font:${T.titre.graisse} 38px/1.15 ${T.polices.titre};margin:0 0 18px}table{width:100%;border-collapse:collapse;background:${T.carte}}td,th{padding:11px 14px;text-align:left;border-bottom:1px solid ${T.trait}}button{border:0;border-radius:${T.arrondi.bouton}px;background:${T.encre};color:${T.carte};font:inherit;font-weight:600;padding:14px 32px;cursor:pointer}</style><main>${corps}</main></html>`, { status: code, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' } });

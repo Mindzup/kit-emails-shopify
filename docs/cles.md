@@ -63,6 +63,11 @@ L'adresse d'expédition (`boutique.email`) doit être une vraie boîte que quelq
 
 *Si la connexion par navigateur est impossible :* **My Profile** › **API Tokens** › **Create Token** › modèle **Edit Cloudflare Workers**, y ajouter **Account · D1 · Edit**, puis coller le jeton après `CLOUDFLARE_API_TOKEN=`.
 
-**Gratuit ou 5 $ par mois ?** L'offre gratuite suffit pour installer, essayer et simuler. **Pour l'envoi réel, prévoir l'offre payante** (Workers Paid, 5 $ par mois pour tout le compte) : la gratuite accorde 10 millisecondes de calcul par passage, et une boutique de 150 commandes par mois en consomme environ 15. Au-delà, Cloudflare peut couper le passage en cours : des emails partiraient en retard, ou pas du tout.
+**Gratuit ou 5 $ par mois ?** Commencer en gratuit. La seule limite qui compte est le calcul : 10 millisecondes par passage du programme, et il en utilise à peu près autant (13 à 15 relevées sur une vraie boutique). Cloudflare tolère de petits dépassements, mais peut couper un programme qui dépasse souvent. La taille de la boutique y change peu : seul l'essai le dit, et la simulation fait presque le même travail que l'envoi réel.
 
-Après le changement d'offre : `limites.parPassage: 100` dans `boutique/config.mjs`, puis `deployer`. Une très petite boutique peut rester en gratuit, à condition de vérifier chaque semaine que `suivi` montre un passage récent.
+Après une journée complète de simulation, `suivi` compare les passages terminés aux passages attendus :
+
+- **« L'offre Cloudflare actuelle suffit »** : rester en gratuit. Relancer `suivi` deux ou trois jours après chaque mise en envoi réel.
+- **« Il en manque »** : dans Cloudflare, **Workers & Pages** › le programme › **Metrics** › **Errors by outcome**. Si « Exceeded CPU limit » y figure, prendre l'offre payante (**Workers Paid**, 5 $ par mois pour tout le compte), mettre `limites.parPassage: 100` dans `boutique/config.mjs`, puis `deployer`. Sinon, la cause est ailleurs : `docs/depannage.md`.
+
+Une fois en envoi réel, des passages coupés donnent des emails en retard, ou pas du tout. Le tableau de bord envoie une alerte après 30 minutes sans aucun passage.

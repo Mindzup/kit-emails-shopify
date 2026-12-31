@@ -484,3 +484,13 @@ test('après achat : le mot et les conseils du rayon acheté, ceux de la boutiqu
   assert.equal(deux.objet, 'Vos objets sont bien arrivés ?'); assert.doesNotMatch(deux.texte, /La mèche/); assert.match(deux.texte, /chiffon doux/);
   assert.equal(autre.objet, 'Votre objet est bien arrivé ?');
 });
+test('passages complets : comptés heure par heure, un passage coupé ne l’est pas, l’arrêt n’est pas pris pour une panne', async () => {
+  const { compterPassages, phrasePassages } = await import('../../outils/passages.mjs'), lire = (m) => m.env.BASE.b.prepare('SELECT * FROM compteurs').all();
+  const m = monde([panier()], { mode: 'simulation' }); for (let i = 0; i < 25 * 12; i++) await passage(m.env, new Date(T0.getTime() + i * 3e5));
+  assert.deepEqual(compterPassages(lire(m), h(25)), { heures: 24, attendus: 288, faits: 288, manques: 0 }); assert.match(phrasePassages(lire(m), h(25)), /suffit/); assert.match(phrasePassages(lire(m), h(5)), /attendre une journée/); assert.match(phrasePassages([], h(5)), /pas encore/);
+  // Cloudflare arrête le programme avant la fin : la dernière écriture n'a jamais lieu.
+  const c = monde([panier()], { mode: 'simulation' }), vrai = c.env.BASE.prepare; for (let i = 0; i < 24; i++) { c.env.BASE.prepare = i % 2 ? (q) => { if (q.startsWith('DELETE FROM contenus')) throw new Error('coupé'); return vrai.call(c.env.BASE, q); } : vrai; await passage(c.env, new Date(T0.getTime() + i * 3e5)).catch(() => {}); }
+  c.env.BASE.prepare = vrai; assert.equal(compterPassages(lire(c), h(2)).manques, 6); assert.match(phrasePassages(lire(c), h(2)), /Il en manque 6/); assert.equal(compterPassages(lire(c), h(10)).manques, 102);
+  const a = monde([], { mode: 'arret' }); for (let i = 0; i < 36; i++) await passage(a.env, new Date(T0.getTime() + i * 3e5)); assert.equal(compterPassages(lire(a), h(3)).attendus, 0);
+  await passage(m.env, h(24 * 12)); assert.equal(lire(m).length, 1);
+});

@@ -20,7 +20,7 @@ Toujours commencer par `node outils/kit.mjs etat`, puis `suivi`. Toutes les comm
 | Plusieurs comptes Cloudflare | le choix est ambigu | mettre `CLOUDFLARE_ACCOUNT_ID=` dans le fichier des clés |
 | `workers.dev` absent | sous-domaine jamais créé | ouvrir une fois **Workers & Pages** dans Cloudflare |
 | 404 juste après la mise en ligne | Cloudflare se met à jour | attendre 30 secondes |
-| « Exceeded CPU », ou plus de passage récent | l'offre gratuite de Cloudflare ne suffit plus | offre à 5 $ par mois, puis `limites.parPassage: 100` et `deployer` |
+| « Il en manque » dans `suivi`, « Exceeded CPU », ou plus de passage récent | le plus souvent, l'offre gratuite de Cloudflare coupe le programme | vérifier la cause puis changer d'offre : `docs/cles.md`, « Gratuit ou 5 $ par mois » |
 | Aucun email dans « Conversion » en simulation | la série commence 9 jours après la bienvenue | normal : la juger avec `apercu` |
 | Aucun email « Après l'achat » | Shopify ne connaît pas la date de livraison | `boutique` donne la part des commandes avec date. Il faut un transporteur suivi par Shopify |
 | « trop tard », « avant la mise en route » dans `suivi` | personnes plus anciennes que le démarrage | normal : aucun rattrapage n'est envoyé |

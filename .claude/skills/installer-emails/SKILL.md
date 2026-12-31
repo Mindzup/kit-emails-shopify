@@ -59,13 +59,15 @@ Suis le skill `designer-emails` : il fait proposer deux ou trois directions dess
 
 ## 6. Cloudflare et la mise en ligne
 
-`node outils/kit.mjs connexion`, puis `etat` : il affiche le **nom du compte Cloudflare**. Fais-le confirmer, car une session déjà ouverte sur l'ordinateur peut appartenir à quelqu'un d'autre. Annonce le coût : gratuit pour installer et simuler, 5 $ par mois à prévoir pour l'envoi réel (`docs/cles.md`, « Gratuit ou 5 $ »). Ensuite `deployer`. Tout est en ligne, à l'arrêt. `tableau` ouvre le tableau de bord ; propose de l'ajouter à l'écran d'accueil du téléphone.
+`node outils/kit.mjs connexion`, puis `etat` : il affiche le **nom du compte Cloudflare**. Fais-le confirmer, car une session déjà ouverte sur l'ordinateur peut appartenir à quelqu'un d'autre. Annonce le coût : on commence en gratuit, et la simulation dira s'il faut l'offre à 5 $ par mois (`docs/cles.md`, « Gratuit ou 5 $ »). Ne fais pas payer d'avance. Ensuite `deployer`. Tout est en ligne, à l'arrêt. `tableau` ouvre le tableau de bord ; propose de l'ajouter à l'écran d'accueil du téléphone.
 
 Propose un email d'essai vers son adresse : `node outils/kit.mjs essai <adresse> bienvenue 1`. C'est un envoi : elle doit l'avoir demandé et avoir donné l'adresse.
 
 ## 7. Simulation
 
 `node outils/kit.mjs flow <nom> simulation` pour les séries choisies. Laisse passer au moins une journée, puis lis `suivi` et le tableau avec elle : qui aurait reçu quoi, et qui a été écarté et pourquoi. « Conversion » reste vide au début, puisqu'elle commence 9 jours après la bienvenue.
+
+`suivi` compte aussi les passages terminés sur les 24 dernières heures : c'est là que tu vois si l'offre gratuite de Cloudflare suffit. Attends une journée complète avant de conclure.
 
 ## 8. Envoi réel, une série à la fois
 
@@ -74,7 +76,7 @@ Avant la première série, vérifie avec la personne :
 - **La même série est coupée ailleurs**, sinon les clients reçoivent tout en double. Dans l'ancien outil, et **chez Shopify**, qui a sa propre relance de paiement, souvent active sans qu'on le sache : application **Messaging** › **Automatisations** › paiement abandonné, ou **Paramètres** › **Paiement** › « Paiements abandonnés » sur les boutiques plus anciennes. Même chose pour un email de bienvenue.
 - **Les désinscrits de l'ancien outil** le sont aussi dans Shopify. Exporter leur liste avant de résilier : elle disparaît avec l'abonnement.
 - **La case d'inscription du paiement n'est pas cochée d'avance**, et la politique de confidentialité parle de ces emails (`docs/regles.md`).
-- **L'offre Cloudflare** : à 5 $ par mois de préférence, avec `limites.parPassage: 100`, puis `deployer`. En gratuit, un passage trop long est coupé.
+- **L'offre Cloudflare** : `suivi` annonce qu'elle suffit, sur une journée complète. S'il manque des passages, suis `docs/cles.md`, « Gratuit ou 5 $ », avant tout envoi réel. Refais ce contrôle deux ou trois jours après.
 - **L'email d'essai est bien arrivé**, et quelqu'un lit l'adresse d'expédition.
 
 Demande clairement, par exemple : « Je mets Bienvenue en envoi réel : chaque nouvel inscrit recevra ces 3 emails. D'accord ? » Après son oui : `flow bienvenue reel --accord`. Commence par une série, regarde deux ou trois jours, puis la suivante.
