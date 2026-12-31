@@ -494,3 +494,11 @@ test('passages complets : comptés heure par heure, un passage coupé ne l’est
   const a = monde([], { mode: 'arret' }); for (let i = 0; i < 36; i++) await passage(a.env, new Date(T0.getTime() + i * 3e5)); assert.equal(compterPassages(lire(a), h(3)).attendus, 0);
   await passage(m.env, h(24 * 12)); assert.equal(lire(m).length, 1);
 });
+test('séries extensibles : un 10e email ajouté à Conversion part à son jour, et la série finit après lui', async () => {
+  const { dernierJour } = await import('../src/regles.mjs'); FLOW_CONVERSION.push({ jour: 75, nom: 'Ajouté', email: FLOW_CONVERSION[0].email }); CONVERSION[10] = 75;
+  try {
+    assert.equal(dernierJour(CONVERSION), 75); const s = serie([abonne()]); await derouler(s, 0, jr(74), 1); const avant = lignesC(s).length; await derouler(s, jr(74), jr(80), 1);
+    assert.equal(lignesC(s).length, avant + 1); assert.equal(lignesC(s).at(-1).etape, 10);
+    assert.equal(deciderConversion({ etat: 'SUBSCRIBED', commandes: 0 }, [], { maintenant: h(jr(70)), depart: T0.toISOString() }).attente, 'pas encore l’heure'); assert.equal(deciderConversion({ etat: 'SUBSCRIBED', commandes: 0 }, [], { maintenant: h(jr(80)), depart: T0.toISOString() }).stop, 'série terminée');
+  } finally { FLOW_CONVERSION.pop(); delete CONVERSION[10]; }
+});

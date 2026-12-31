@@ -2,6 +2,7 @@
 import { C } from '../../emails/config.mjs';
 export const HEURES = { 1: 1, 2: 24, 3: 72 };  // délai après l'abandon du panier
 const H = 3600e3;
+export const dernierJour = (etapes) => Math.max(...Object.values(etapes));   // les séries s'allongent librement : .claude/skills/gerer-emails/references/ajouter.md
 export const MARGE = 24;       // heures de retard acceptées : au-delà (panne), l'étape est abandonnée
 export const ECART = 20;       // heures minimum entre deux e-mails
 export const FENETRE = 14;     // jours : 3 e-mails au plus par client sur cette durée, même avec plusieurs paniers
@@ -23,7 +24,7 @@ export function decider(panier, envois, { maintenant, debut, desinscrit = false,
   const recents = envois.filter((e) => t - Date.parse(e.le) < FENETRE * 24 * H);
   const partis = recents.filter((e) => ['envoye', 'simule', 'refuse'].includes(e.statut));
   const etape = partis.length + 1;
-  if (etape > 3) return { stop: 'série terminée' };
+  if (!(etape in HEURES)) return { stop: 'série terminée' };
   if (etape === 3 && panier.codes.length) return { stop: 'a déjà un code' };
   const age = (t - cree) / H;
   if (age < HEURES[etape]) return { attente: `e-mail ${etape} à ${HEURES[etape]} h` };
@@ -46,7 +47,7 @@ export function deciderBienvenue(abonne, envois, { maintenant, debut, desinscrit
   if (panier === 'avant') return { stop: 'inscrit au paiement' };   // suivi par la relance de panier, pas par la bienvenue
   const partis = envois.filter((e) => ['envoye', 'simule', 'refuse'].includes(e.statut));
   const etape = partis.length + 1;
-  if (etape > 3) return { stop: 'série terminée' };
+  if (!(etape in BIENVENUE)) return { stop: 'série terminée' };
   if (etape > 1 && panier) return { stop: 'relance de panier en cours' };   // l'e-mail 1 part quand même : il porte le code promis
   const age = (t - accord) / H;
   if (age < BIENVENUE[etape]) return { attente: `e-mail ${etape} à ${BIENVENUE[etape]} h` };
@@ -76,7 +77,7 @@ export function deciderConversion(abonne, envois, { maintenant, depart, desinscr
   if (desinscrit || abonne.etat !== 'SUBSCRIBED') return { stop: 'pas abonné' };
   if (abonne.commandes > 0) return { stop: 'a commandé' };
   const etape = etapeConversion(depart, envois, maintenant);
-  if (!etape) return (t - Date.parse(depart)) / H > CONVERSION[9] * 24 ? { stop: 'série terminée' } : { attente: 'pas encore l’heure' };
+  if (!etape) return (t - Date.parse(depart)) / H > dernierJour(CONVERSION) * 24 ? { stop: 'série terminée' } : { attente: 'pas encore l’heure' };
   if (panier) return { attente: 'relance de panier en cours' };
   const partis = envois.filter((e) => ['envoye', 'simule'].includes(e.statut));
   const dernier = Math.max(0, dernierAilleurs, ...partis.map((e) => Date.parse(e.le)));
@@ -107,7 +108,7 @@ export function deciderAchat(commande, envois, { maintenant, debut, desinscrit =
   if (!(Date.parse(commande.livree) >= Date.parse(debut))) return { stop: 'avant la mise en route' };
   if (desinscrit || REFUS.includes(c.etat)) return { stop: 'désinscrit' };
   const etape = etapeAchat(commande.livree, envois, maintenant);
-  if (!etape) return (t - Date.parse(commande.livree)) / H > ACHAT[4] * 24 ? { stop: 'série terminée' } : { attente: 'pas encore l’heure' };
+  if (!etape) return (t - Date.parse(commande.livree)) / H > dernierJour(ACHAT) * 24 ? { stop: 'série terminée' } : { attente: 'pas encore l’heure' };
   // L'e-mail 1 (« bien arrivé ? ») vaut pour chaque commande ; les suivants cherchent un deuxième achat, et s'arrêtent s'il a eu lieu.
   if (etape > 1 && c.derniereCommande && Date.parse(c.derniereCommande) > Date.parse(commande.cree)) return { stop: 'a recommandé' };
   if (etape === 1 && autres.some((e) => e.etape === 1 && parti(e) && t - Date.parse(e.le) < 72 * H)) return { stop: 'déjà écrit pour une autre commande' };

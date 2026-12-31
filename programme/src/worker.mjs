@@ -7,7 +7,7 @@ import { FLOW_BIENVENUE, accueil, choisis } from '../../emails/bienvenue.mjs';
 import { FLOW_CONVERSION } from '../../emails/conversion.mjs';
 import { FLOW_ACHAT, accorder } from '../../emails/achat.mjs';
 import { plusieurs } from '../../emails/socle.mjs';
-import { decider, deciderBienvenue, deciderConversion, deciderAchat, etapeConversion, dernierPanier, meilleureRemise, finCoupon, CONVERSION, PAUSE_PANIER, JOURS_CODE, ACHAT, JOURS_MERCI, MARGE_CONVERSION, PLAFOND, PAR_PASSAGE } from './regles.mjs';
+import { decider, deciderBienvenue, deciderConversion, deciderAchat, etapeConversion, dernierJour, dernierPanier, meilleureRemise, finCoupon, CONVERSION, PAUSE_PANIER, JOURS_CODE, ACHAT, JOURS_MERCI, MARGE_CONVERSION, PLAFOND, PAR_PASSAGE } from './regles.mjs';
 import { paniers, remisesAuto, abonnes, fiches, meilleuresVentes, matiereConversion, commandes, produitsCommande, matiereAchat, creerCoupon, nouveauCode, desabonner, inscrire } from './shopify.mjs';
 import FENETRE from './fenetre.gen.mjs';
 
@@ -137,7 +137,7 @@ async function conversion(env, S, liste, remises) {
   const { B, maintenant, note, bilan } = S, mode = env.MODE_CONVERSION, t = maintenant.getTime(), parti = (e) => e.statut === 'envoye' || e.statut === 'simule';
   // En réel, seuls ceux qui ont vraiment reçu la bienvenue : l'e-mail 5 parle de leur code de bienvenue.
   const recu = mode === 'reel' ? "= 'envoye'" : "IN ('envoye', 'simule')";
-  const { results } = await B.prepare(`SELECT * FROM envois WHERE client IN (SELECT client FROM envois WHERE flow = 'bienvenue' AND etape = 1 AND statut ${recu} AND le >= ?) ORDER BY le`).bind(new Date(t - (CONVERSION[9] + 20) * 864e5).toISOString()).all();
+  const { results } = await B.prepare(`SELECT * FROM envois WHERE client IN (SELECT client FROM envois WHERE flow = 'bienvenue' AND etape = 1 AND statut ${recu} AND le >= ?) ORDER BY le`).bind(new Date(t - (dernierJour(CONVERSION) + 20) * 864e5).toISOString()).all();
   const parCliente = new Map(); for (const e of results) parCliente.set(e.client, [...(parCliente.get(e.client) ?? []), e]);
   bilan.suivies = parCliente.size;
   const dossiers = [...parCliente].map(([id, tous]) => {
@@ -172,8 +172,8 @@ async function conversion(env, S, liste, remises) {
 // Les étapes se comptent en jours : Shopify n'est lu qu'une fois par heure (passage()), et les produits d'une commande seulement quand c'est son heure.
 async function apresAchat(env, S, liste, remises) {
   const { B, maintenant, note, bilan } = S, mode = env.MODE_ACHAT, t = maintenant.getTime(), parti = (e) => e.statut === 'envoye' || e.statut === 'simule';
-  const recentes = await commandes(env, new Date(t - (ACHAT[4] + 21) * 864e5)); bilan.commandes = recentes.length;
-  const { results } = await B.prepare("SELECT * FROM envois WHERE flow = 'achat' AND mode = ? AND le >= ? ORDER BY le").bind(mode, new Date(t - (ACHAT[4] + 25) * 864e5).toISOString()).all();
+  const recentes = await commandes(env, new Date(t - (dernierJour(ACHAT) + 21) * 864e5)); bilan.commandes = recentes.length;
+  const { results } = await B.prepare("SELECT * FROM envois WHERE flow = 'achat' AND mode = ? AND le >= ? ORDER BY le").bind(mode, new Date(t - (dernierJour(ACHAT) + 25) * 864e5).toISOString()).all();
   const parCommande = new Map(); for (const e of results) parCommande.set(e.panier, [...(parCommande.get(e.panier) ?? []), e]);
   let M, faits = 0; const matiere = async () => (M ??= await matiereAchat(env, maintenant));
   for (const o of recentes) {

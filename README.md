@@ -17,9 +17,11 @@ Les emails automatiques de votre boutique Shopify, sans abonnement à un outil d
 
 **Un design à vous.** Votre IA regarde votre site, vous propose deux ou trois directions sur de vrais emails, et applique celle que vous choisissez aux 19 emails.
 
+**Sans limite.** Un délai, un texte, un email de plus, une nouvelle série : vous demandez, votre IA le fait, vous validez.
+
 **Toujours à jour.** Les produits, les prix, les promotions et les avis sont relus dans votre boutique à chaque envoi. Les codes de réduction sont personnels et utilisables une fois.
 
-![La série Bienvenue dans le tableau de bord, avec des chiffres d'exemple](docs/images/flow.png)
+![La série Conversion et ses 9 emails dans le tableau de bord, avec des chiffres d'exemple](docs/images/flow.png)
 
 ## L'installer
 

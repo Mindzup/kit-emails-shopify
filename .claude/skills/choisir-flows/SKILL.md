@@ -33,7 +33,7 @@ Ordre habituel : Paiement abandonné et Bienvenue, puis Après l'achat, puis Con
 ## Demande d'avis, retour en stock, abandon de navigation
 
 - **Avis** : laisser l'outil d'avis (Judge.me…) envoyer sa demande, seule à donner un avis « vérifié ». Conseiller de la caler autour de 7 à 10 jours après la livraison, pour ne pas tomber le même jour que les emails du kit.
-- **Autres séries** : le kit ne les fournit pas. Si la personne en veut une, vérifie d'abord l'intérêt dans les chiffres. L'abandon de navigation demande de suivre les visiteurs, donc un consentement aux cookies : rarement rentable pour une petite boutique.
+- **Autres séries** : le kit ne les fournit pas toutes faites, mais tu peux les construire (skill `gerer-emails`, `references/ajouter.md`). Vérifie d'abord l'intérêt dans les chiffres. L'abandon de navigation demande de suivre les visiteurs, donc un consentement aux cookies : rarement rentable pour une petite boutique.
 
 ## Présenter le choix
 

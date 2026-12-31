@@ -116,7 +116,7 @@ export default {
       if (page) return html(PAGE);
       if (url.pathname === '/api/donnees') return await donnees(env).catch(async (e) => { console.error('donnees, 1er essai :', e.message); await new Promise((r) => setTimeout(r, 700)); return donnees(env); });   // un raté passager de Shopify ou de la base : un second essai avant de renoncer
       const j = url.pathname.match(/^\/envoi\/(\d{1,12})$/), copie = j && await envoye(env, Number(j[1])); if (copie) return copie;
-      const a = url.pathname.match(/^\/apercu\/([a-z]+)\/([1-9])$/), f = a && FLOWS.find((x) => x.cle === a[1] && x.emails[a[2]]); if (f) return await apercu(env, f, Number(a[2]));
+      const a = url.pathname.match(/^\/apercu\/([a-z]+)\/([1-9]\d?)$/), f = a && FLOWS.find((x) => x.cle === a[1] && x.emails[a[2]]); if (f) return await apercu(env, f, Number(a[2]));
     } catch (e) { console.error(e.message); return Response.json({ erreur: /^Shopify/.test(e.message) ? 'Shopify ne répond pas pour l’instant.' : /D1_/.test(e.message) ? 'La base des envois ne répond pas pour l’instant.' : 'Le tableau a rencontré une erreur.' }, { status: 502, headers: COMMUNS }); }
     return new Response('Introuvable', { status: 404, headers: COMMUNS });
   },

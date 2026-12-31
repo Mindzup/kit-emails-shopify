@@ -1,6 +1,6 @@
 ---
 name: gerer-emails
-description: Fait vivre les emails automatiques déjà installés avec ce kit - résultats, tableau de bord, activer ou arrêter une série, changer un délai, un code ou un texte, comprendre pourquoi un email est parti ou non, réparer une panne, mettre à jour. À utiliser dès que la personne demande « ça marche ? », « combien ça a rapporté ? », « pourquoi untel n'a rien reçu ? », « arrête tout », « change le code », ou signale une alerte, un email en double ou un email en spam.
+description: Fait vivre les emails automatiques déjà installés avec ce kit - résultats, tableau de bord, activer ou arrêter une série, ajouter un email ou une série, changer un délai, un code ou un texte, comprendre pourquoi un email est parti ou non, réparer une panne, mettre à jour. À utiliser dès que la personne demande « ça marche ? », « combien ça a rapporté ? », « pourquoi untel n'a rien reçu ? », « arrête tout », « change le code », ou signale une alerte, un email en double ou un email en spam.
 ---
 
 # Gérer les emails au quotidien
@@ -30,6 +30,7 @@ Un email faux, en double, ou envoyé à la mauvaise personne : `node outils/kit.
 | Pourcentage, préfixe, série sans code | `reduction` dans `boutique/config.mjs` |
 | Délais de livraison, frais, retours | `faits`, dès que le site change : ce sont des promesses |
 | Jours et heures d'envoi | `HEURES`, `BIENVENUE`, `CONVERSION`, `ACHAT` dans `programme/src/regles.mjs`, **et** les jours affichés dans le fichier d'email correspondant |
+| **Ajouter un email ou une série** | `references/ajouter.md` |
 | Textes, couleurs, photos, nouveau style | skill `designer-emails` |
 | Fenêtre du site | `docs/fenetre.md` |
 
