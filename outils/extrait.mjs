@@ -1,0 +1,7 @@
+// Compose quelques emails dans une direction donnée et rend le résultat en JSON. Un processus par direction, car les réglages ne sont lus qu'une fois.
+// node outils/extrait.mjs <fichier du style, ou « classique »>, avec les vraies données de la boutique sur l'entrée standard si on les a.
+import { readFileSync } from 'node:fs'; import { pathToFileURL } from 'node:url';
+const fichier = process.argv[2]; globalThis.__STYLE = fichier === 'classique' ? null : (await import(pathToFileURL(fichier).href)).default;
+const { FLOWS, controler } = await import('./controle.mjs'), { T } = await import('../emails/config.mjs'), { DEMO } = await import('./exemple.mjs'), lu = readFileSync(0, 'utf8'), vraies = lu.trim() ? JSON.parse(lu) : {};
+const LISTE = [['bienvenue', 0], ['paniers', 0], ['conversion', 6], ['achat', 0], ['conversion', 2]], emails = LISTE.map(([cle, i]) => { const f = FLOWS.find((x) => x.cle === cle), e = f.F[i].email(vraies[cle] ?? (DEMO ? f.d : { ...f.d, remises: [] })); return e && { nom: `${f.nom} : ${f.F[i].nom}`, objet: e.objet, html: e.html }; });
+process.stdout.write(JSON.stringify({ emails, erreurs: controler().erreurs, couleurs: [...new Set([T.carte, T.fond, T.nuit, T.bouton, T.accent, T.encre])], idee: globalThis.__STYLE?.idee ?? 'La composition de départ : centrée, calme, avec un grand bloc pour le code.', nom: globalThis.__STYLE?.nom ?? 'Classique', pour: globalThis.__STYLE?.pour ?? '' }));

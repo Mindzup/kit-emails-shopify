@@ -1,0 +1,10 @@
+node_modules/
+.secrets/
+.wrangler/
+apercu/
+*.gen.json
+boutique/diagnostic.json
+.DS_Store
+.env*
+.dev.vars*
+boutique/etat.json

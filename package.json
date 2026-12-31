@@ -1,0 +1,10 @@
+{
+  "name": "kit-emails-shopify",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Emails automatiques et tableau de bord pour une boutique Shopify, installés par une IA sur les comptes du commerçant.",
+  "engines": { "node": ">=22.19.0" },
+  "scripts": { "etat": "node outils/kit.mjs etat", "test": "node --test programme/test/programme.test.mjs tableau/test/tableau.test.mjs outils/test/styles.test.mjs", "controle": "node outils/kit.mjs controle", "apercu": "node outils/kit.mjs apercu" },
+  "dependencies": { "wrangler": "^4.0.0" }
+}
