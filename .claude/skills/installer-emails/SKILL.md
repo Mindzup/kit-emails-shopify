@@ -13,15 +13,16 @@ But : une boutique dont les emails partent, avec une personne qui a compris et v
 
 `npm install`, puis explique en quelques lignes : trois comptes à ouvrir, des clés à coller dans un fichier local, rien n'est envoyé avant son accord. Demande seulement :
 
-1. l'adresse `nom.myshopify.com` (dans l'admin : Paramètres › Domaines) et l'adresse publique du site ;
-2. l'adresse email d'expédition, sur le domaine de la boutique et réellement lue ;
-3. si un autre outil envoie déjà des emails.
+1. son **forfait Shopify** (admin : Paramètres › Forfait). Au forfait Basic, Shopify refuse le plus souvent les adresses des clients : lis « Le forfait » dans `docs/cles.md` et préviens-la maintenant. Fais alors l'étape 1 en entier avant tout autre compte, car c'est `etat` qui tranche ;
+2. l'adresse `nom.myshopify.com` (dans l'admin : Paramètres › Domaines) et l'adresse publique du site ;
+3. l'adresse email d'expédition, sur le domaine de la boutique et réellement lue ;
+4. si un autre outil envoie déjà des emails, y compris ceux de Shopify (Messaging, relance de paiement).
 
 Mets les deux adresses dans `boutique/config.mjs`.
 
 ## 1. Shopify
 
-Ouvre le fichier des clés avec `node outils/kit.mjs cles`, puis guide avec la partie Shopify de `docs/cles.md`, deux ou trois clics à la fois. L'étape « données clients protégées » est la plus souvent oubliée : sans elle, les adresses reviennent vides. Vérifie avec `etat`.
+Ouvre le fichier des clés avec `node outils/kit.mjs cles`, puis guide avec la partie Shopify de `docs/cles.md`, deux ou trois clics à la fois. L'étape « données clients protégées » est la plus souvent oubliée : sans elle, Shopify refuse les adresses. Vérifie avec `etat` : la ligne « Adresses des clients lisibles » doit être cochée. Sinon, inutile de continuer, rien ne pourrait partir.
 
 ## 2. Connaître la boutique
 
@@ -58,7 +59,7 @@ Suis le skill `designer-emails` : il fait proposer deux ou trois directions dess
 
 ## 6. Cloudflare et la mise en ligne
 
-`node outils/kit.mjs connexion`, puis `etat` : il affiche le **nom du compte Cloudflare**. Fais-le confirmer, car une session déjà ouverte sur l'ordinateur peut appartenir à quelqu'un d'autre. Ensuite `deployer`. Tout est en ligne, à l'arrêt. `tableau` ouvre le tableau de bord ; propose de l'ajouter à l'écran d'accueil du téléphone.
+`node outils/kit.mjs connexion`, puis `etat` : il affiche le **nom du compte Cloudflare**. Fais-le confirmer, car une session déjà ouverte sur l'ordinateur peut appartenir à quelqu'un d'autre. Annonce le coût : gratuit pour installer et simuler, 5 $ par mois à prévoir pour l'envoi réel (`docs/cles.md`, « Gratuit ou 5 $ »). Ensuite `deployer`. Tout est en ligne, à l'arrêt. `tableau` ouvre le tableau de bord ; propose de l'ajouter à l'écran d'accueil du téléphone.
 
 Propose un email d'essai vers son adresse : `node outils/kit.mjs essai <adresse> bienvenue 1`. C'est un envoi : elle doit l'avoir demandé et avoir donné l'adresse.
 
@@ -68,7 +69,13 @@ Propose un email d'essai vers son adresse : `node outils/kit.mjs essai <adresse>
 
 ## 8. Envoi réel, une série à la fois
 
-Avant : couper la même série **dans l'ancien outil**, sinon les clients reçoivent tout en double. Vérifier que ses désinscrits le sont aussi dans Shopify.
+Avant la première série, vérifie avec la personne :
+
+- **La même série est coupée ailleurs**, sinon les clients reçoivent tout en double. Dans l'ancien outil, et **chez Shopify**, qui a sa propre relance de paiement, souvent active sans qu'on le sache : application **Messaging** › **Automatisations** › paiement abandonné, ou **Paramètres** › **Paiement** › « Paiements abandonnés » sur les boutiques plus anciennes. Même chose pour un email de bienvenue.
+- **Les désinscrits de l'ancien outil** le sont aussi dans Shopify. Exporter leur liste avant de résilier : elle disparaît avec l'abonnement.
+- **La case d'inscription du paiement n'est pas cochée d'avance**, et la politique de confidentialité parle de ces emails (`docs/regles.md`).
+- **L'offre Cloudflare** : à 5 $ par mois de préférence, avec `limites.parPassage: 100`, puis `deployer`. En gratuit, un passage trop long est coupé.
+- **L'email d'essai est bien arrivé**, et quelqu'un lit l'adresse d'expédition.
 
 Demande clairement, par exemple : « Je mets Bienvenue en envoi réel : chaque nouvel inscrit recevra ces 3 emails. D'accord ? » Après son oui : `flow bienvenue reel --accord`. Commence par une série, regarde deux ou trois jours, puis la suivante.
 

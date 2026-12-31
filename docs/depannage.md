@@ -7,11 +7,15 @@ Toujours commencer par `node outils/kit.mjs etat`, puis `suivi`. Toutes les comm
 | `shop_not_permitted` | l'application et la boutique ne sont pas dans la même organisation Shopify | recréer l'application en étant connecté avec le compte propriétaire de la boutique |
 | `app_not_installed` | l'application n'est pas installée | docs/cles.md, étape 5 |
 | `application_cannot_be_found`, `invalid_client` | identifiant ou secret mal copié | recopier les deux valeurs, sans espace |
-| `not approved to access the Customer object`, ou des adresses vides | données clients non autorisées | docs/cles.md, étape 4 |
+| `not approved to access the Customer object`, `Access denied`, ou des adresses vides | données clients non autorisées, ou forfait Shopify Basic | docs/cles.md, étape 4, puis « Le forfait » |
+| « Lien de paiement refusé par Shopify » | il manque un des quatre champs (nom, email, téléphone, adresse) | rien d'urgent : le kit recompose le panier. Pour le vrai lien : docs/cles.md, étape 4 |
 | Rayons introuvables | le nom de collection ne correspond pas à la fin de l'adresse `/collections/…` | corriger `rayons[].collection` dans `boutique/config.mjs` |
 | Mauvais compte Cloudflare | une autre session était ouverte sur l'ordinateur | `npx wrangler logout`, puis `node outils/kit.mjs connexion` |
 | Droits manquants | la version de l'application n'a pas tous les droits | nouvelle version avec tous les droits, **Release**, puis accepter la mise à jour dans l'admin Shopify |
 | Resend refuse la clé | clé limitée à l'envoi | créer une clé **Full access** |
+| Resend refuse le webhook ou le domaine | compte déjà utilisé pour un autre site | un compte Resend réservé à la boutique |
+| `npm` annonce des failles (« high severity ») | elles viennent de `wrangler`, l'outil de Cloudflare, qui ne tourne que sur cet ordinateur | rien. Ne pas lancer `npm audit fix --force` : il installerait une vieille version incompatible |
+| Les clients reçoivent deux relances | l'email automatique de Shopify, ou l'ancien outil, est encore actif | skill « installer-emails », étape 8 |
 | Le domaine reste en attente | ligne DNS mal recopiée, ou propagation en cours | comparer chaque ligne avec `domaine` ; vérifier que l'hébergeur n'a pas doublé le nom du domaine |
 | Plusieurs comptes Cloudflare | le choix est ambigu | mettre `CLOUDFLARE_ACCOUNT_ID=` dans le fichier des clés |
 | `workers.dev` absent | sous-domaine jamais créé | ouvrir une fois **Workers & Pages** dans Cloudflare |

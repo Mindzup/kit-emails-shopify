@@ -86,6 +86,15 @@ function cles() {
   if (!option('sans-ouvrir')) { if (process.platform === 'darwin') spawn('open', ['-t', CLES], { stdio: 'ignore' }).on('error', () => {}); else if (process.platform === 'win32') spawn('notepad', [CLES], { stdio: 'ignore', detached: true }).on('error', () => {}).unref(); else ouvrir(CLES); }
 }
 
+// Shopify cache les adresses des clients tant que l'accès n'est pas demandé, et le réserve au forfait Grow et aux suivants. Sans adresse, le kit ne peut écrire à personne.
+async function adressesLisibles(ok, k, forfait) {
+  const gql = await shopify(), lit = async (q) => { try { return { d: await gql(k, q) }; } catch (x) { return { x }; } };
+  const [c, p] = await Promise.all([lit('{ customers(first:20){ nodes{ defaultEmailAddress{ emailAddress marketingState } } } }'), lit('{ abandonedCheckouts(first:1){ nodes{ abandonedCheckoutUrl } } }')]);
+  const L = (c.d?.customers.nodes ?? []).filter((n) => n.defaultEmailAddress), vu = !c.x && (!L.length || L.some((n) => n.defaultEmailAddress.emailAddress));
+  ok(`Adresses des clients lisibles (forfait ${forfait})`, vu, `Shopify ne donne pas les adresses des clients. D’abord docs/cles.md, étape 4 (nom, email, téléphone et adresse).${/basic|starter/i.test(forfait) ? ` Si c’est déjà fait, c’est le forfait ${forfait} : Shopify réserve cet accès à Grow et aux suivants. Voir « Le forfait » dans docs/cles.md avant d’aller plus loin` : ''}`);
+  if (vu && p.x) L_INFOS.push('Lien de paiement refusé par Shopify : les relances mèneront à un panier recomposé (ça marche). Pour le vrai lien : docs/cles.md, étape 4, les quatre données.');
+}
+const L_INFOS = [];
 async function diagnostic() {
   const L = [], ok = (n, fait, suite) => { L.push([n, fait, suite]); return fait; }, k = lireCles(), e = lireEtat();
   ok('Node 22.19 ou plus récent', process.versions.node.split('.').map(Number).reduce((a, x, i) => a + x / 1000 ** i, 0) >= 22.019, 'Installer la version LTS de Node : https://nodejs.org');
@@ -93,8 +102,9 @@ async function diagnostic() {
   const adresse = ok('Adresse Shopify dans boutique/config.mjs', C.boutique.shopify !== 'maison-exemple.myshopify.com', 'Demander l’adresse nom.myshopify.com et la mettre dans boutique.shopify');
   const cs = ok('Clé Shopify collée', Boolean(k.SHOPIFY_TOKEN || (k.SHOPIFY_CLIENT_ID && k.SHOPIFY_CLIENT_SECRET)), 'node outils/kit.mjs cles, puis guider la personne avec docs/cles.md (partie Shopify)');
   if (adresse && cs) {
-    try { const d = await (await shopify())(k, '{ currentAppInstallation{ accessScopes{ handle } } customers(first:1){ nodes{ id defaultEmailAddress{ marketingState } } } }'), a = d.currentAppInstallation.accessScopes.map((x) => x.handle), m = DROITS.filter((x) => !a.includes(x) && !a.includes(x.replace('read_', 'write_')));
-      ok('Shopify répond, droits complets', !m.length, `Droits manquants : ${m.join(', ')}. Les ajouter dans une nouvelle version de l’application, puis accepter la mise à jour dans l’admin`); }
+    try { const d = await (await shopify())(k, '{ shop{ plan{ publicDisplayName } } currentAppInstallation{ accessScopes{ handle } } }'), a = d.currentAppInstallation.accessScopes.map((x) => x.handle), m = DROITS.filter((x) => !a.includes(x) && !a.includes(x.replace('read_', 'write_')));
+      ok('Shopify répond, droits complets', !m.length, `Droits manquants : ${m.join(', ')}. Les ajouter dans une nouvelle version de l’application, puis accepter la mise à jour dans l’admin`);
+      if (!m.length) await adressesLisibles(ok, k, d.shop.plan?.publicDisplayName ?? 'inconnu'); }
     catch (x) { ok('Shopify répond, droits complets', false, `${masquer(x.message).slice(0, 220)} → docs/depannage.md`); }
   }
   ok('Réglages de la boutique remplis', !C.exemple, 'node outils/kit.mjs boutique, remplir boutique/config.mjs avec la personne, puis retirer la ligne « exemple: true »');
@@ -111,6 +121,7 @@ async function diagnostic() {
 }
 async function etat() {
   const { L, e } = await diagnostic(); for (const [n, f] of L) dire(`  ${f ? '✓' : '·'} ${n}`);
+  for (const x of L_INFOS) dire(`  i ${x}`);
   dire(''); for (const [c, n] of Object.entries(NOMS)) dire(`  ${n.padEnd(20)} ${e.modes[c]}`); dire(`  ${'Fenêtre du site'.padEnd(20)} ${e.fenetre}`);
   const p = L.find((x) => !x[1]); dire(`\n→ Prochaine étape : ${p ? p[2] : Object.values(e.modes).every((m) => m === 'arret') ? 'choisir les flows (skill choisir-flows), puis « flow <nom> simulation »' : 'rien d’obligatoire. « suivi » montre l’activité, « tableau » ouvre le tableau de bord'}`);
 }
@@ -167,7 +178,7 @@ async function directions() {
 async function domaines() {
   if (C.exemple) finir('Remplir d’abord boutique/config.mjs (boutique.email).');
   let d = await leDomaine(); if (d === undefined) finir('Resend refuse la clé. Il faut une clé « Full access » dans .secrets/cles.env.');
-  if (!d) { const r = await resend('POST', '/domains', { name: domaine(), region: 'eu-west-1' }); if (!r.ok) finir(`Resend : ${r.erreur}. L’offre gratuite ne prend qu’un domaine par compte.`); d = r; dire(`✓ ${domaine()} ajouté chez Resend.`); }
+  if (!d) { const r = await resend('POST', '/domains', { name: domaine(), region: 'eu-west-1' }); if (!r.ok) finir(`Resend : ${r.erreur}. L’offre gratuite accepte 3 domaines par compte.`); d = r; dire(`✓ ${domaine()} ajouté chez Resend.`); }
   if (mots[0] === 'verifier' && d.status !== 'verified') { await resend('POST', `/domains/${d.id}/verify`); for (let i = 0; i < 6; i++) { await new Promise((r) => setTimeout(r, 5000)); d = await resend('GET', `/domains/${d.id}`); if (d.status === 'verified') break; } }
   else d = await resend('GET', `/domains/${d.id}`);
   if (d.status === 'verified') return dire(`✓ ${d.name} est validé : les emails peuvent partir.`);
@@ -197,7 +208,7 @@ async function deployer() {
   // Secrets fabriqués ici, une seule fois.
   for (const s of ['SECRET', 'CLE_SUIVI', 'CLE_TABLEAU']) if (!lireCles()[s]) garderCle(s, randomBytes(24).toString('hex'));
   if (!lireCles().RESEND_ENVOI) { const r = await resend('POST', '/api-keys', { name: `Emails ${n}`.slice(0, 50), permission: 'sending_access' }); if (!r.ok || !r.token) finir(`Resend n’a pas créé la clé d’envoi : ${r.erreur}`); garderCle('RESEND_ENVOI', r.token); }
-  if (!e.webhook || !lireCles().RESEND_WEBHOOK) { const r = await resend('POST', '/webhooks', { endpoint: e.programme.adresse + '/resend', events: ['email.delivered', 'email.bounced', 'email.complained', 'email.failed', 'email.suppressed'] }); if (!r.ok || !r.signing_secret) finir(`Resend n’a pas créé le retour d’information (webhook) : ${r.erreur}`); garderCle('RESEND_WEBHOOK', r.signing_secret); e.webhook = r.id; garderEtat(e); }
+  if (!e.webhook || !lireCles().RESEND_WEBHOOK) { const r = await resend('POST', '/webhooks', { endpoint: e.programme.adresse + '/resend', events: ['email.delivered', 'email.bounced', 'email.complained', 'email.failed', 'email.suppressed'] }); if (!r.ok || !r.signing_secret) finir(`Resend n’a pas créé le retour d’information (webhook) : ${r.erreur}. L’offre gratuite n’en accepte qu’un par compte : s’il sert à un autre site, il faut un compte Resend réservé à cette boutique (docs/cles.md).`); garderCle('RESEND_WEBHOOK', r.signing_secret); e.webhook = r.id; garderEtat(e); }
   const s = lireCles(), S = s.SHOPIFY_TOKEN ? { SHOPIFY_TOKEN: s.SHOPIFY_TOKEN } : { SHOPIFY_CLIENT_ID: s.SHOPIFY_CLIENT_ID, SHOPIFY_CLIENT_SECRET: s.SHOPIFY_CLIENT_SECRET };
   ecrireConfigs(e); e.programme.adresse = publier('programme'); e.tableau.adresse = publier('tableau');
   wrangler(['secret', 'bulk', '-c', join('programme', 'wrangler.gen.json')], { entree: JSON.stringify({ ...S, RESEND_API_KEY: s.RESEND_ENVOI, RESEND_WEBHOOK: s.RESEND_WEBHOOK, SECRET: s.SECRET, CLE_SUIVI: s.CLE_SUIVI }) });

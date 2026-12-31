@@ -439,6 +439,18 @@ test('Dev Dashboard : le jeton de 24 h est demandé une fois, puis renouvelé si
   await passage(m.env, h(1)); assert.equal(jetons.length, avant); assert.equal(m.envois.length, 1);
   refuse = vus.at(-1) === 'j1'; await passage(m.env, h(24)); assert.equal(m.envois.length, 2);
 });
+test('lien de paiement refusé par Shopify : les relances partent quand même, vers un panier recomposé', async () => {
+  const { lienPanier } = await import('../src/shopify.mjs'), site = globalThis.__BOUTIQUE.boutique.site;
+  const l = (id, o = {}) => ({ quantity: 2, customAttributes: [], variant: { id: 'gid://shopify/ProductVariant/' + id, availableForSale: true }, product: { onlineStoreUrl: site + '/products/x' }, ...o });
+  assert.equal(lienPanier([l(11), l(12, { quantity: 1 }), l(13, { variant: { id: 'gid://shopify/ProductVariant/13', availableForSale: false } })]), `${site}/cart/11:2,12:1`);
+  assert.equal(lienPanier([l(11, { customAttributes: [{ key: 'Prénom' }] })]), site + '/products/x'); assert.equal(lienPanier([l(11, { customAttributes: [{ key: '_interne' }] })]), site + '/cart/11:2'); assert.equal(lienPanier([]), site + '/cart');
+  const p = panier(); delete p.abandonedCheckoutUrl; p.lineItems.nodes[0].variant.id = 'gid://shopify/ProductVariant/41';
+  const m = monde([p]), vrai = globalThis.fetch; let demandes = 0;
+  globalThis.fetch = async (u, o) => (String(o.body).includes('abandonedCheckoutUrl') ? (demandes++, new Response(JSON.stringify({ errors: [{ message: 'Access denied for abandonedCheckoutUrl field.', extensions: { code: 'ACCESS_DENIED' } }], data: null }), { status: 200 })) : vrai(u, o));
+  await derouler(m, 0, 80, 1); assert.ok(demandes); assert.equal(m.envois.length, 3); assert.ok(m.envois.every((e) => e.html.includes('/cart/41:1')));
+  assert.ok(m.envois[2].text.includes(`/cart/41:1?discount=${m.coupons[0].code}`));
+  globalThis.fetch = async () => new Response(JSON.stringify({ errors: [{ message: 'This app is not approved to access the Customer object.' }] }), { status: 200 }); await assert.rejects(passage(m.env, h(90)), /not approved/);
+});
 test('limite par passage : le reste part au passage suivant', async () => {
   const { PAR_PASSAGE } = await import('../src/regles.mjs'); assert.equal(PAR_PASSAGE, globalThis.__BOUTIQUE.limites.parPassage);
   const m = monde(Array.from({ length: 5 }, (_, i) => panier({ id: i + 1, client: i + 1 }))), b = await passage(m.env, h(1)); assert.equal(b.envois, 5);

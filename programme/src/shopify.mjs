@@ -20,18 +20,28 @@ export async function gql(env, query, variables = {}, encore = true) {
   return j.data;
 }
 
-export async function paniers(env, depuis) {
+// Le lien « reprendre mon paiement » de Shopify demande l'accès aux quatre données clients (nom, email, téléphone, adresse). Refusé, il ferait perdre toute la liste :
+// on la relit alors sans lui, et l'email mène à un panier recomposé (/cart/variante:quantité). Ces liens ne gardent pas une personnalisation : dans ce cas, la fiche du produit.
+const refuse = (x) => /access denied|ACCESS_DENIED|not approved/i.test(x.message);
+export const lienPanier = (lignes) => {
+  const p = lignes.find((l) => l.customAttributes.some((a) => !a.key.startsWith('_'))); if (p) return p.product?.onlineStoreUrl ?? `${SITE}/cart`;
+  const L = lignes.filter((l) => l.variant?.id && l.variant.availableForSale).map((l) => `${l.variant.id.split('/').pop()}:${l.quantity}`); return `${SITE}/cart${L.length ? '/' + L.join(',') : ''}`;
+};
+export async function paniers(env, depuis, lien = true) {
+  try { return await lirePaniers(env, depuis, lien); } catch (x) { if (!lien || !refuse(x)) throw x; console.warn('lien de paiement refusé par Shopify : panier recomposé'); return lirePaniers(env, depuis, false); }
+}
+async function lirePaniers(env, depuis, lien) {
   const tous = []; let apres = null;
   do {
     const d = await gql(env, `query($q:String!,$a:String){ abandonedCheckouts(first:40,after:$a,sortKey:CREATED_AT,reverse:true,query:$q){ pageInfo{hasNextPage endCursor} nodes{
-      id createdAt updatedAt completedAt abandonedCheckoutUrl discountCodes
+      id createdAt updatedAt completedAt ${lien ? 'abandonedCheckoutUrl' : ''} discountCodes
       customer{ id defaultEmailAddress{ emailAddress marketingState } lastOrder{ id createdAt totalPriceSet{shopMoney{amount}} } }
-      lineItems(first:12){ nodes{ title variantTitle quantity customAttributes{key} originalUnitPriceSet{shopMoney{amount}} image{url} variant{availableForSale} product{status} } } } } }`,
+      lineItems(first:12){ nodes{ title variantTitle quantity customAttributes{key} originalUnitPriceSet{shopMoney{amount}} image{url} variant{id availableForSale} product{status onlineStoreUrl} } } } } }`,
       { q: `created_at:>='${depuis.toISOString()}'`, a: apres });
     const c = d.abandonedCheckouts; tous.push(...c.nodes); apres = c.pageInfo.hasNextPage ? c.pageInfo.endCursor : null;
   } while (apres && tous.length < 400);
   return tous.map((n) => ({
-    id: n.id.split('/').pop().split('?')[0], cree: n.createdAt, modifie: n.updatedAt, termine: n.completedAt, lien: n.abandonedCheckoutUrl, codes: n.discountCodes ?? [],
+    id: n.id.split('/').pop().split('?')[0], cree: n.createdAt, modifie: n.updatedAt, termine: n.completedAt, lien: n.abandonedCheckoutUrl ?? lienPanier(n.lineItems.nodes), codes: n.discountCodes ?? [],
     client: n.customer && { id: n.customer.id.split('/').pop(), email: n.customer.defaultEmailAddress?.emailAddress, etat: n.customer.defaultEmailAddress?.marketingState,
       derniereCommande: n.customer.lastOrder?.createdAt, commande: n.customer.lastOrder?.id.split('/').pop(), montant: Number(n.customer.lastOrder?.totalPriceSet.shopMoney.amount ?? 0) },
     articles: n.lineItems.nodes.map((l) => ({ titre: l.title, variante: l.variantTitle === 'Default Title' ? null : l.variantTitle, quantite: l.quantity, prix: Number(l.originalUnitPriceSet.shopMoney.amount), image: l.image?.url,

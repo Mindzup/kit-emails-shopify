@@ -8,6 +8,11 @@ Les noms des boutons peuvent changer. Si l'écran ne correspond pas, demander ce
 
 L'application est privée : elle ne sert qu'à cette boutique. Il faut être propriétaire de la boutique, ou avoir le droit de développer des applications.
 
+**Le forfait, à vérifier en premier** (admin Shopify › **Paramètres** › **Forfait**). Shopify ne donne les adresses email des clients à une application privée qu'à partir du forfait **Grow** ([source](https://help.shopify.com/en/manual/apps/about-apps#custom-level2-pii-app)). Sans elles, le kit ne peut écrire à personne.
+
+- Grow, Advanced ou Plus : tout va bien.
+- Basic : le plus souvent bloqué. Quelques boutiques anciennes gardent l'accès : faire les étapes ci-dessous, `etat` répond tout de suite (« Adresses des clients lisibles »), avant d'ouvrir les autres comptes. Si c'est bloqué, le dire franchement : changer de forfait seulement pour ce kit coûte souvent plus cher que ce qu'il économise. **Shopify Messaging**, l'outil d'emails de Shopify, est alors le bon choix.
+
 **Créer l'application**
 
 1. Ouvrir https://dev.shopify.com/dashboard avec le compte de la boutique, puis **Apps** › **Create app** › **Start from Dev Dashboard**. Nom : `Emails`. **Create**.
@@ -19,7 +24,9 @@ L'application est privée : elle ne sert qu'à cette boutique. Il faut être pro
 
 **Autoriser les données clients** (sans cela, Shopify cache les adresses email)
 
-4. **Settings** › **Access requests** › **Protected customer data access** › **Manage**. Choisir les données clients, avec le nom et l'email, puis **Request access**. Pour une application privée, l'accord est immédiat.
+4. **Settings** › **Access requests** › **Protected customer data access** › **Manage**. Choisir **Customer data**, puis les quatre champs **name, email, phone, address**, et **Request access**. Pour une application privée, l'accord est immédiat. Si la page affiche **Included by default**, il n'y a rien à faire.
+
+   Pourquoi quatre, alors que le kit n'écrit que par email : depuis le 1er janvier 2027, Shopify les exige tous pour donner le lien qui rouvre un paiement abandonné. Le kit ne lit ni le téléphone ni l'adresse postale.
 
 **Installer et copier**
 
@@ -32,7 +39,7 @@ L'application est privée : elle ne sert qu'à cette boutique. Il faut être pro
 
 ## 2. Resend
 
-1. Créer un compte sur https://resend.com. L'offre gratuite prend **un seul domaine par compte** : si la personne a déjà un compte Resend pour un autre site, en créer un dédié.
+1. Créer un compte sur https://resend.com. Si la personne a déjà un compte Resend pour un autre site, en créer un réservé à cette boutique : les 100 emails par jour sont partagés par tout le compte, et l'offre gratuite n'accepte qu'un seul retour d'information (« webhook »), dont le kit a besoin.
 2. **API Keys** › **Create API key**. Nom : `Installation`. Permission : **Full access**. **Add**.
 3. Coller la clé `re_…` après `RESEND_API_KEY=`. Elle n'est affichée qu'une fois.
 
@@ -56,4 +63,6 @@ L'adresse d'expédition (`boutique.email`) doit être une vraie boîte que quelq
 
 *Si la connexion par navigateur est impossible :* **My Profile** › **API Tokens** › **Create Token** › modèle **Edit Cloudflare Workers**, y ajouter **Account · D1 · Edit**, puis coller le jeton après `CLOUDFLARE_API_TOKEN=`.
 
-**Gratuit ou 5 $ par mois ?** Commencer en gratuit, avec `limites.parPassage` à 10. L'offre gratuite accorde très peu de calcul à chaque passage : si `suivi` ne montre plus de passage récent, ou si Cloudflare affiche « Exceeded CPU », prendre l'offre payante et monter `parPassage` à 100.
+**Gratuit ou 5 $ par mois ?** L'offre gratuite suffit pour installer, essayer et simuler. **Pour l'envoi réel, prévoir l'offre payante** (Workers Paid, 5 $ par mois pour tout le compte) : la gratuite accorde 10 millisecondes de calcul par passage, et une boutique de 150 commandes par mois en consomme environ 15. Au-delà, Cloudflare peut couper le passage en cours : des emails partiraient en retard, ou pas du tout.
+
+Après le changement d'offre : `limites.parPassage: 100` dans `boutique/config.mjs`, puis `deployer`. Une très petite boutique peut rester en gratuit, à condition de vérifier chaque semaine que `suivi` montre un passage récent.

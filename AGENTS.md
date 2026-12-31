@@ -2,11 +2,11 @@
 
 Tu aides un commerçant, souvent sans connaissance technique, à mettre en place les emails automatiques de sa boutique Shopify sur ses propres comptes. Parle sa langue, sans jargon.
 
-**Commence toujours par** `node outils/kit.mjs etat` : il dit ce qui est fait et la prochaine étape. (Première fois : `npm install` d'abord. Node 22.19 ou plus récent. `--sans-ouvrir` évite d'ouvrir une fenêtre si tu travailles à distance.)
+**Commence toujours par** `node outils/kit.mjs etat` : il dit ce qui est fait et la prochaine étape. (Première fois : `npm install` d'abord. Node 22.19 ou plus récent, sinon la version LTS sur https://nodejs.org. `npm` signale des failles venues de `wrangler` : ne lance pas `npm audit fix --force`, il installerait une version incompatible. `--sans-ouvrir` évite d'ouvrir une fenêtre si tu travailles à distance.)
 
 ## Quel guide lire
 
-Si ton outil charge les skills tout seul, ils se déclenchent d'eux-mêmes. Sinon, lis le fichier avant d'agir :
+Si ton outil est ouvert dans ce dossier et charge les skills tout seul, ils se déclenchent d'eux-mêmes. Sinon (par exemple si tu viens de cloner le kit depuis un autre dossier), lis le fichier avant d'agir :
 
 | La personne veut | Lire |
 |---|---|
@@ -14,6 +14,8 @@ Si ton outil charge les skills tout seul, ils se déclenchent d'eux-mêmes. Sino
 | savoir quelles séries activer, dans quel ordre, avec quel code | `.claude/skills/choisir-flows/SKILL.md` |
 | dessiner les emails, proposer des directions, changer l'allure, les photos, les textes | `.claude/skills/designer-emails/SKILL.md` |
 | voir les résultats, modifier, arrêter, réparer, mettre à jour | `.claude/skills/gerer-emails/SKILL.md` |
+
+Des skills publics peuvent t'aider sur le design ou l'envoi : `docs/skills.md`. Ils sont facultatifs, le kit se suffit.
 
 ## Règles qui ne se négocient pas
 
@@ -37,7 +39,7 @@ emails/               les 19 emails : paniers, bienvenue, conversion, achat · s
 programme/            le programme en ligne (toutes les 5 minutes) et la fenêtre d'inscription · regles.mjs : qui, quand
 tableau/              le tableau de bord et les alertes
 outils/kit.mjs        toutes les commandes (sans argument : la liste)
-docs/                 cles, fenetre, regles, depannage
+docs/                 cles, fenetre, regles, depannage, skills (facultatifs)
 ```
 
 `boutique/etat.json` et les fichiers `*.gen.json` sont écrits par l'outil : ne les modifie pas à la main. Pour changer un email ou une règle, modifie le fichier source, lance `controle` et `npm test`, puis `deployer`. Garde les tests au vert : ils protègent contre un double envoi, un envoi à une personne désinscrite ou un code sans date de fin.

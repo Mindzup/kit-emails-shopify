@@ -6,12 +6,28 @@ Les emails automatiques d'une boutique Shopify, sans abonnement à un outil d'em
 
 ## L'installer
 
-Il faut un ordinateur, une boutique Shopify avec son propre nom de domaine, et une IA qui peut lancer des commandes sur votre ordinateur (Claude Code, Codex, Cursor…). Donnez-lui ce message :
+Il vous faut :
+
+- une boutique **Shopify au forfait Grow ou plus**, avec son propre nom de domaine. Shopify réserve à ces forfaits l'accès d'une application privée aux adresses des clients. Au forfait Basic, seules quelques boutiques anciennes l'ont gardé : [comment le vérifier](docs/cles.md) ;
+- une adresse email sur ce domaine, que vous lisez ;
+- un ordinateur, avec une IA qui peut y lancer des commandes (Claude Code, Codex, Cursor…). Une IA dans une simple page de discussion ne suffit pas.
+
+Donnez-lui ce message :
 
 > Installe-moi ce kit : https://github.com/Mindzup/kit-emails-shopify
-> Clone-le sur mon ordinateur, lis AGENTS.md et guide-moi étape par étape. Je ne suis pas développeur.
+> Clone-le sur mon ordinateur (installe avec moi Git et Node s'ils manquent), lis AGENTS.md et guide-moi étape par étape. Je ne suis pas développeur.
 
 Elle vous demandera d'ouvrir ou de créer trois comptes (Shopify, Resend, Cloudflare) et de coller vos clés dans un fichier qui reste sur votre ordinateur. **Ne collez jamais une clé dans la conversation.**
+
+Le déroulé :
+
+1. **Vos comptes** : votre IA vous dit où cliquer, vous collez les clés.
+2. **Vos emails** : elle regarde votre boutique, vous conseille les séries à activer et vous propose plusieurs designs.
+3. **La mise en ligne**, sans aucun envoi, puis un essai dans votre boîte mail.
+4. **La simulation**, un jour ou deux : vous voyez qui aurait reçu quoi.
+5. **L'envoi réel**, une série à la fois, sur votre accord.
+
+Vous pouvez vous arrêter à tout moment. Pour reprendre, ouvrez votre IA **dans le dossier du kit** et demandez : « On en était où ? »
 
 ## Ce que vous obtenez
 
@@ -39,9 +55,9 @@ Les produits, les prix, les promotions et les avis sont relus dans votre boutiqu
 | Service | Gratuit jusqu'à | Ensuite |
 |---|---|---|
 | Resend (envoi) | 3 000 emails par mois, 100 par jour | offre payante, voir resend.com/pricing |
-| Cloudflare (programme et tableau) | suffit souvent à une petite boutique | 5 $ par mois |
+| Cloudflare (programme et tableau) | l'installation et la simulation | 5 $ par mois, à prévoir pour l'envoi réel |
 
-Votre IA calcule votre volume avant de commencer.
+Votre IA calcule votre volume avant de commencer. Votre abonnement à l'IA et votre forfait Shopify ne sont pas compris.
 
 ## Rien ne part sans vous
 
@@ -53,7 +69,7 @@ Les textes sont en français. Pour une autre langue, demandez à votre IA de tra
 
 ## Documentation
 
-[Obtenir les clés](docs/cles.md) · [Fenêtre d'inscription](docs/fenetre.md) · [Règles à respecter](docs/regles.md) · [Dépannage](docs/depannage.md) · [Crédits](CREDITS.md)
+[Obtenir les clés](docs/cles.md) · [Fenêtre d'inscription](docs/fenetre.md) · [Règles à respecter](docs/regles.md) · [Dépannage](docs/depannage.md) · [Skills conseillés](docs/skills.md) · [Crédits](CREDITS.md)
 
 ## Licence
 
