@@ -268,6 +268,16 @@ function scriptFenetre(env) {
   const mode = ['essai', 'active'].includes(env.FENETRE) ? env.FENETRE : 'arret';
   return new Response(FENETRE.replace('__CONFIG__', () => JSON.stringify(reglagesFenetre(env, mode)).replace(/</g, '\\u003c')), { headers: { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'public, max-age=300', 'X-Content-Type-Options': 'nosniff' } });
 }
+// Le domaine peut-il recevoir des emails ? Registre public des domaines (enregistrement MX), seul le domaine est envoyé, jamais l'adresse.
+// Refusés : domaine qui n'existe pas (gmail.con), sans messagerie (test.com) ou qui déclare n'en avoir aucune (example.com). Au moindre doute (panne, lenteur) : accepté.
+async function domaineRecoit(domaine) {
+  try {
+    const r = await fetch(`https://cloudflare-dns.com/dns-query?type=MX&name=${encodeURIComponent(domaine)}`, { headers: { Accept: 'application/dns-json' }, signal: AbortSignal.timeout(2000) });
+    if (!r.ok) return true;
+    const d = await r.json(); if (d.Status === 3) return false; if (d.Status !== 0) return true;
+    return (d.Answer ?? []).some((a) => a.type === 15 && !/^\d+\s+\.?$/.test(String(a.data).trim()));
+  } catch { return true; }
+}
 export async function inscription(req, env, maintenant = new Date()) {
   const cors = { 'Access-Control-Allow-Origin': ORIGINE, Vary: 'Origin', 'Cache-Control': 'no-store', 'Content-Type': 'application/json' }, rep = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: cors });
   if (req.headers.get('Origin') !== ORIGINE || !['essai', 'active'].includes(env.FENETRE)) return rep({ erreur: 'ferme' }, 403);
@@ -277,6 +287,7 @@ export async function inscription(req, env, maintenant = new Date()) {
   if (email.length > 120 || !/^[^\s@<>"',;]+@[^\s@<>"',;]+\.[a-z]{2,}$/.test(email)) return rep({ erreur: 'adresse' }, 400);
   // Anti-abus : par adresse IP (hachée, jamais gardée en clair) et pour la journée entière.
   if (await compter(B, 'limites', await hacher(`${env.SECRET}:${jour}:${req.headers.get('CF-Connecting-IP') ?? ''}`), jour) > PAR_IP || await compter(B, 'limites', 'tout', jour) > PAR_JOUR) return rep({ erreur: 'trop' }, 429);
+  if (!await domaineRecoit(email.split('@')[1])) return rep({ erreur: 'adresse' }, 400);   // avant toute écriture : ni fiche Shopify, ni code, ni email
   try {
     const c = await inscrire(env, email, maintenant);
     await B.prepare('INSERT INTO inscriptions (client, le, cas, texte) VALUES (?, ?, ?, ?)').bind(c.id, maintenant.toISOString(), c.cas, TEXTE).run();

@@ -13,6 +13,7 @@ const panier = (x = {}) => ({ id: 'gid://shopify/AbandonedCheckout/' + (x.id ?? 
 function monde(paniers, { mode = 'reel', resend, bienvenue, abonnes = [] } = {}) {
   const m = { envois: [], coupons: [], desabonnes: [], fiches: [], paniers, abonnes, ventes: 4, env: { MODE: mode, MODE_BIENVENUE: bienvenue, DEBUT_BIENVENUE: '2027-01-01T00:00:00Z', DEBUT: '2027-01-01T00:00:00Z', SECRET: 'secret', RESEND_API_KEY: 're_x', SHOPIFY_TOKEN: 't', ADRESSE: 'https://w.exemple', CLE_SUIVI: 'cle', BASE: base() } };
   globalThis.fetch = async (u, o) => {
+    if (String(u).includes('dns-query')) { m.dns = [...(m.dns ?? []), String(u)]; if (m.reponseDns) return m.reponseDns(new URL(u).searchParams.get('name')); return new Response(JSON.stringify({ Status: 0, Answer: [{ type: 15, data: '10 mx.exemple.fr.' }] })); }
     const c = JSON.parse(o.body), J = (d, s = 200) => new Response(JSON.stringify(d), { status: s });
     if (String(u).includes('resend')) { const r = resend?.(m.envois.length); if (r) return J({ message: 'non' }, r); m.envois.push({ ...c, cle: o.headers['Idempotency-Key'] }); return J({ id: 'e' + m.envois.length }); }
     if (c.query.includes('abandonedCheckouts')) return J({ data: { abandonedCheckouts: { pageInfo: { hasNextPage: false }, nodes: m.paniers } } });
@@ -301,6 +302,15 @@ test('fenêtre : refus (autre site, fenêtre arrêtée, adresse fausse) et robot
   const r = await lu(await inscription(demande('robot@exemple.fr', { site: 'http://spam' }), m.env, h(0))); assert.equal(r.etat, 'email');
   const a = fenetre({ fenetre: 'arret' }); assert.equal((await inscription(demande('a@exemple.fr'), a.env, h(0))).status, 403);
   assert.equal(m.fiches.length, 0); assert.equal(m.envois.length, 0); assert.equal(m.env.BASE.b.prepare('SELECT COUNT(*) n FROM inscriptions').get().n, 0);
+});
+test('fenêtre : domaine qui ne reçoit pas d’emails → refusé sans rien créer ; registre en panne ou muet → accepté', async () => {
+  const m = fenetre(), D = { 'example.com': { Status: 0, Answer: [{ type: 15, data: '0 .' }] }, 'gmail.con': { Status: 3 }, 'test.com': { Status: 0 }, 'alias.fr': { Status: 0, Answer: [{ type: 5, data: 'autre.fr.' }] } };
+  m.reponseDns = (n) => new Response(JSON.stringify(D[n]));
+  let i = 0; for (const n of Object.keys(D)) { const r = await lu(await inscription(demande('lea@' + n, { ip: 'f' + i++ }), m.env, h(0))); assert.deepEqual([r.http, r.erreur], [400, 'adresse'], n); }
+  assert.deepEqual([m.fiches.length, m.coupons.length, m.envois.length, m.env.BASE.b.prepare('SELECT COUNT(*) n FROM inscriptions').get().n], [0, 0, 0, 0]);
+  assert.ok(m.dns.length === 4 && m.dns.every((u) => !/lea|%40|@/.test(u)));   // l'adresse ne sort jamais, seulement le domaine
+  const pannes = [() => { throw new Error('délai'); }, () => new Response('', { status: 500 }), () => new Response('pas du json'), () => new Response('{"Status":2}')];
+  for (const p of pannes) { m.reponseDns = p; const r = await lu(await inscription(demande(`ok${i}@exemple.fr`, { ip: 'f' + i++ }), m.env, h(0))); assert.equal(r.etat, 'code'); }
 });
 test('fenêtre : 5 essais par adresse IP et par jour, pas plus', async () => {
   const m = fenetre(); const codes = []; for (let i = 0; i < 7; i++) codes.push((await inscription(demande(`p${i}@exemple.fr`), m.env, h(0))).status);

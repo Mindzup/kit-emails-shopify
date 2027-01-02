@@ -19,6 +19,7 @@ Tant que la fenêtre est à l'arrêt, cette ligne ne fait rien.
 
 - **Une seule fenêtre par site.** Couper celle de l'ancien outil d'emailing avant d'activer celle-ci.
 - Elle ne s'ouvre ni au paiement, ni sur les pages légales, ni pour un client connecté, ni pour une personne déjà inscrite.
+- Les fausses adresses sont refusées : le domaine après le `@` doit pouvoir recevoir des emails (`example.com` ou `gmail.con` ne passent pas). Seul ce domaine est vérifié, dans le registre public d'internet.
 - Réglages : `fenetre` dans `boutique/config.mjs` (`delai` en secondes, `photo`, `coin`). Puis `deployer`.
 - Google peut pénaliser les fenêtres qui couvrent l'écran dès l'arrivée sur téléphone : garder un délai d'au moins 15 secondes.
 - Pour la retirer : `fenetre arret`, puis enlever la ligne du thème.
